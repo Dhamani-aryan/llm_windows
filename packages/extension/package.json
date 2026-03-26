@@ -23,7 +23,7 @@
     "build:native": "tsc && node ../../scripts/copy-file.mjs --executable src/native/host-wrapper.sh dist/native/host-wrapper.sh",
     "build:chrome": "tsx esbuild.config.ts && node ../../scripts/copy-file.mjs src/chrome/manifest.json dist/chrome/manifest.json",
     "install-host:windows": "powershell -ExecutionPolicy Bypass -File manifests/install-host-windows.ps1",
-    "dev": "pnpm dev:native & pnpm dev:chrome",
+    "dev": "node ../../scripts/run-parallel.mjs \"pnpm dev:native\" \"pnpm dev:chrome\"",
     "dev:native": "tsc --watch",
     "dev:chrome": "tsx esbuild.config.ts --watch",
     "test": "pnpm run test:unit",

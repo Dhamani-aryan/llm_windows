@@ -142,20 +142,58 @@ function isConnectionRefused(error: unknown): boolean {
 }
 
 function launchChrome(): Promise<void> {
-  let command: string;
-
-  if (process.platform === 'darwin') {
-    command = 'open -a "Google Chrome"';
-  } else if (process.platform === 'linux') {
-    command = 'google-chrome --no-first-run &';
-  } else {
-    throw new Error(`Auto-launch is not supported on ${process.platform}`);
+  const commands = getChromeLaunchCommands(process.platform);
+  if (commands.length === 0) {
+    return Promise.reject(
+      new Error(`Auto-launch is not supported on ${process.platform}`)
+    );
   }
 
+  return tryLaunchCommands(commands);
+}
+
+function getChromeLaunchCommands(platform: NodeJS.Platform): string[] {
+  if (platform === 'darwin') {
+    return ['open -a "Google Chrome"'];
+  }
+
+  if (platform === 'linux') {
+    return ['google-chrome --no-first-run &'];
+  }
+
+  if (platform === 'win32') {
+    return [
+      'start "" chrome --no-first-run',
+      'start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+      'start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+      'start "" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+    ];
+  }
+
+  return [];
+}
+
+async function tryLaunchCommands(commands: string[]): Promise<void> {
+  const failures: string[] = [];
+
+  for (const command of commands) {
+    try {
+      await execCommand(command);
+      return;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`${command}: ${message}`);
+    }
+  }
+
+  throw new Error(`Failed to launch Chrome: ${failures.join(' | ')}`);
+}
+
+function execCommand(command: string): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    exec(command, (error) => {
+    exec(command, { windowsHide: true }, (error) => {
       if (error) {
-        reject(new Error(`Failed to launch Chrome: ${error.message}`));
+        reject(error);
         return;
       }
 
