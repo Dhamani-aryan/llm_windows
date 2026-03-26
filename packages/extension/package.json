@@ -19,9 +19,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist coverage *.tsbuildinfo && pnpm build:native && pnpm build:chrome",
-    "build:native": "tsc && cp src/native/host-wrapper.sh dist/native/host-wrapper.sh && chmod +x dist/native/host-wrapper.sh",
-    "build:chrome": "tsx esbuild.config.ts && cp src/chrome/manifest.json dist/chrome/manifest.json",
+    "build": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo && tsc && node ../../scripts/copy-file.mjs --executable src/native/host-wrapper.sh dist/native/host-wrapper.sh && tsx esbuild.config.ts && node ../../scripts/copy-file.mjs src/chrome/manifest.json dist/chrome/manifest.json",
+    "build:native": "tsc && node ../../scripts/copy-file.mjs --executable src/native/host-wrapper.sh dist/native/host-wrapper.sh",
+    "build:chrome": "tsx esbuild.config.ts && node ../../scripts/copy-file.mjs src/chrome/manifest.json dist/chrome/manifest.json",
+    "install-host:windows": "powershell -ExecutionPolicy Bypass -File manifests/install-host-windows.ps1",
     "dev": "pnpm dev:native & pnpm dev:chrome",
     "dev:native": "tsc --watch",
     "dev:chrome": "tsx esbuild.config.ts --watch",
@@ -38,7 +39,7 @@
     "test:e2e:windows": "tsx tests/e2e/windows.e2e.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.chrome.json",
     "lint": "eslint src tests esbuild.config.ts",
-    "clean": "rm -rf dist coverage *.tsbuildinfo",
+    "clean": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo",
     "prepack": "pnpm run build"
   },
   "devDependencies": {

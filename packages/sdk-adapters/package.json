@@ -18,7 +18,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist *.tsbuildinfo && tsc",
+    "build": "node ../../scripts/remove-paths.mjs dist *.tsbuildinfo && tsc",
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -27,7 +27,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vitest.config.ts",
-    "clean": "rm -rf dist coverage *.tsbuildinfo",
+    "clean": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo",
     "prepack": "pnpm run build"
   },
   "keywords": [
@@ -58,6 +58,7 @@
     "@ank1015/llm-types": "workspace:^"
   },
   "devDependencies": {
+    "@types/node": "^25.2.3",
     "@vitest/coverage-v8": "^2.1.0",
     "vitest": "^2.1.0"
   }

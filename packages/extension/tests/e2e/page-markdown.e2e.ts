@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   log('connecting to Chrome RPC server...');
 
   const port = process.env.CHROME_RPC_PORT ? parseInt(process.env.CHROME_RPC_PORT, 10) : undefined;
-  const chrome = await connect({ port, launch: true });
+  const chrome = await connect({ port, launch: true, callTimeoutMs: 3000 });
   const converter = await startConverterService();
   log('connected');
 

@@ -28,7 +28,20 @@ For macOS, run:
 
 This script installs a wrapper under `~/.local/share/llm-native-host/` and writes the native messaging manifest into Chrome's macOS host directory.
 
-For non-macOS environments, use `manifests/com.ank1015.llm.json` as the template for manual installation. This package does not currently ship a first-party Linux or Windows installer script.
+For Windows, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packages/extension/manifests/install-host-windows.ps1
+```
+
+This script:
+
+- detects the unpacked extension ID from Chrome when possible
+- compiles a small `host-launcher.exe`
+- writes a manifest under `%LOCALAPPDATA%\llm-native-host\com.ank1015.llm\`
+- registers `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.ank1015.llm`
+
+For Linux, use `manifests/com.ank1015.llm.json` as the template for manual installation.
 
 ## Publish surface
 

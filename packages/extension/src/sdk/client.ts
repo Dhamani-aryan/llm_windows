@@ -16,11 +16,13 @@ export interface ChromeClientOptions {
   output?: Writable;
   maxIncomingMessageSizeBytes?: number;
   maxOutgoingMessageSizeBytes?: number;
+  callTimeoutMs?: number | undefined;
 }
 
 interface PendingCall {
   resolve: (data: unknown) => void;
   reject: (error: Error) => void;
+  timeout?: NodeJS.Timeout;
 }
 
 /**
@@ -37,12 +39,14 @@ export class ChromeClient {
   private closed = false;
   private maxIncomingMessageSizeBytes: number;
   private maxOutgoingMessageSizeBytes: number;
+  private callTimeoutMs: number | undefined;
 
   constructor(opts?: ChromeClientOptions) {
     this.input = opts?.input;
     this.output = opts?.output;
     this.maxIncomingMessageSizeBytes = opts?.maxIncomingMessageSizeBytes ?? MAX_MESSAGE_SIZE_BYTES;
     this.maxOutgoingMessageSizeBytes = opts?.maxOutgoingMessageSizeBytes ?? MAX_MESSAGE_SIZE_BYTES;
+    this.callTimeoutMs = opts?.callTimeoutMs;
   }
 
   /** Call a Chrome API method and wait for the result. */
@@ -55,7 +59,23 @@ export class ChromeClient {
     this.send({ id, type: 'call', method, args });
 
     return new Promise<unknown>((resolve, reject) => {
-      this.pendingCalls.set(id, { resolve, reject });
+      const pending: PendingCall = { resolve, reject };
+
+      if (typeof this.callTimeoutMs === 'number') {
+        pending.timeout = setTimeout(() => {
+          const timedOut = this.pendingCalls.get(id);
+          if (!timedOut) {
+            return;
+          }
+
+          this.pendingCalls.delete(id);
+          timedOut.reject(
+            new Error(`ChromeClient call to ${method} timed out after ${this.callTimeoutMs}ms`)
+          );
+        }, this.callTimeoutMs);
+      }
+
+      this.pendingCalls.set(id, pending);
     });
   }
 
@@ -148,6 +168,9 @@ export class ChromeClient {
       return;
     }
 
+    if (pending.timeout) {
+      clearTimeout(pending.timeout);
+    }
     this.pendingCalls.delete(id);
     pending.resolve(data);
   }
@@ -155,6 +178,9 @@ export class ChromeClient {
   private rejectPendingCall(id: string, errorMessage: string): void {
     const pending = this.pendingCalls.get(id);
     if (pending) {
+      if (pending.timeout) {
+        clearTimeout(pending.timeout);
+      }
       this.pendingCalls.delete(id);
       pending.reject(new Error(errorMessage));
     }
@@ -165,6 +191,9 @@ export class ChromeClient {
   private cleanup(error: Error): void {
     this.closed = true;
     for (const [, pending] of this.pendingCalls) {
+      if (pending.timeout) {
+        clearTimeout(pending.timeout);
+      }
       pending.reject(error);
     }
     this.pendingCalls.clear();

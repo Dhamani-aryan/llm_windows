@@ -13,7 +13,7 @@
     "test": "vitest run tests/unit",
     "test:unit": "vitest run tests/unit",
     "test:coverage": "vitest run tests/unit --coverage",
-    "clean": "rm -rf coverage tsconfig.tsbuildinfo"
+    "clean": "node ../../scripts/remove-paths.mjs coverage tsconfig.tsbuildinfo"
   },
   "dependencies": {
     "@ank1015/llm-app-contracts": "workspace:^",

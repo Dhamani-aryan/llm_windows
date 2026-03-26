@@ -46,7 +46,7 @@ async function main(): Promise<void> {
 
   const port = process.env.CHROME_RPC_PORT ? parseInt(process.env.CHROME_RPC_PORT, 10) : undefined;
 
-  const chrome = await connect({ port });
+  const chrome = await connect({ port, callTimeoutMs: 3000 });
   log('connected');
 
   const results: TestResult[] = [];

@@ -26,6 +26,25 @@ function log(msg: string): void {
   process.stderr.write(`[e2e:windows] ${msg}\n`);
 }
 
+async function waitForWindowToClose(
+  chrome: Awaited<ReturnType<typeof connect>>,
+  windowId: number,
+  timeoutMs = 5000
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
+    try {
+      await chrome.call('windows.get', windowId, {});
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    } catch {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 async function test(
   name: string,
   fn: () => Promise<{ pass: boolean; data?: unknown }>
@@ -43,7 +62,7 @@ async function main(): Promise<void> {
 
   const port = process.env.CHROME_RPC_PORT ? parseInt(process.env.CHROME_RPC_PORT, 10) : undefined;
 
-  const chrome = await connect({ port });
+  const chrome = await connect({ port, callTimeoutMs: 3000 });
   log('connected');
 
   const results: TestResult[] = [];
@@ -311,9 +330,8 @@ async function main(): Promise<void> {
       for (const winId of [createdWindowId, popupWindowId]) {
         if (!winId) continue;
         await chrome.call('windows.remove', winId);
-        try {
-          await chrome.call('windows.get', winId, {});
-        } catch {
+        const closed = await waitForWindowToClose(chrome, winId);
+        if (closed) {
           removed.push(winId);
         }
       }

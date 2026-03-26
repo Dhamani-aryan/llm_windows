@@ -19,8 +19,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist coverage *.tsbuildinfo && tsc",
-    "dev": "sh -c 'tsc && tsc --watch --preserveWatchOutput & TSC_PID=$!; trap \"kill $TSC_PID\" EXIT; node --watch dist/server.js'",
+    "build": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo && tsc",
+    "dev": "node ../../scripts/dev-server.mjs",
     "start": "node dist/server.js",
     "test": "pnpm run test:unit && pnpm run test:integration",
     "test:watch": "vitest",
@@ -29,7 +29,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vitest.config.ts",
-    "clean": "rm -rf dist coverage *.tsbuildinfo",
+    "clean": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo",
     "prepack": "pnpm run build"
   },
   "keywords": [

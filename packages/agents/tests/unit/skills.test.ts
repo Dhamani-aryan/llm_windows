@@ -204,16 +204,19 @@ describe('skills runtime', () => {
       await expect(realpath(tsxLinkPath)).resolves.toBe(
         await realpath(join(packageRoot, 'node_modules', 'tsx'))
       );
-      await expect(realpath(tsxBinPath)).resolves.toBe(
-        await realpath(
-          join(
-            packageRoot,
-            'node_modules',
-            '.bin',
-            process.platform === 'win32' ? 'tsx.cmd' : 'tsx'
-          )
-        )
+      const sourceTsxBinPath = join(
+        packageRoot,
+        'node_modules',
+        '.bin',
+        process.platform === 'win32' ? 'tsx.cmd' : 'tsx'
       );
+      if (process.platform === 'win32') {
+        await expect(readFile(tsxBinPath, 'utf-8')).resolves.toBe(
+          await readFile(sourceTsxBinPath, 'utf-8')
+        );
+      } else {
+        await expect(realpath(tsxBinPath)).resolves.toBe(await realpath(sourceTsxBinPath));
+      }
     } finally {
       await rm(staleDir, { recursive: true, force: true });
       await rm(artifactDir, { recursive: true, force: true });

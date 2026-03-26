@@ -17,12 +17,12 @@
     "AGENTS.md"
   ],
   "scripts": {
-    "build": "rm -rf dist coverage *.tsbuildinfo && tsc",
+    "build": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo && tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests",
     "test:coverage": "vitest run tests --coverage",
     "lint": "eslint src tests vitest.config.ts",
-    "clean": "rm -rf dist coverage *.tsbuildinfo"
+    "clean": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo"
   },
   "keywords": [
     "llm",

@@ -102,6 +102,25 @@ describe('ChromeClient.call', () => {
 
     await expect(callPromise).rejects.toThrow('Connection closed');
   });
+
+  it('should reject calls that exceed the configured timeout', async () => {
+    const { input, output } = createStreams();
+    const client = new ChromeClient({ input, output, callTimeoutMs: 25 });
+    const runPromise = client.run();
+
+    const callPromise = client.call('tabs.query', { active: true });
+
+    const sent = await readMessage<HostMessage>(output);
+    expect(sent).toMatchObject({
+      type: 'call',
+      method: 'tabs.query',
+    });
+
+    await expect(callPromise).rejects.toThrow('timed out after 25ms');
+
+    input.end();
+    await runPromise;
+  });
 });
 
 // ── subscribe() ─────────────────────────────────────────────────────

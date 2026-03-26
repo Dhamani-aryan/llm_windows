@@ -18,11 +18,11 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "rm -rf dist *.tsbuildinfo && tsc",
+    "build": "node ../../scripts/remove-paths.mjs dist *.tsbuildinfo && tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "lint": "echo 'No linter configured yet'",
-    "clean": "rm -rf dist *.tsbuildinfo"
+    "clean": "node ../../scripts/remove-paths.mjs dist *.tsbuildinfo"
   },
   "keywords": [
     "contracts",

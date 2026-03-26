@@ -58,6 +58,18 @@ For macOS, use the packaged installer script:
 
 The script is macOS-specific. For other environments, use `manifests/com.ank1015.llm.json` as the template for manual native-host registration.
 
+For Windows, use the packaged installer script:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packages/extension/manifests/install-host-windows.ps1
+```
+
+The script auto-detects the unpacked extension ID from your Chrome `Default` profile when possible, or you can pass it explicitly:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packages/extension/manifests/install-host-windows.ps1 -ExtensionId <extension-id>
+```
+
 ## Usage
 
 ```ts

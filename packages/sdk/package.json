@@ -18,7 +18,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist *.tsbuildinfo && tsc",
+    "build": "node ../../scripts/remove-paths.mjs dist *.tsbuildinfo && tsc",
     "dev": "tsc --watch",
     "test": "pnpm run test:unit && pnpm run test:integration",
     "test:watch": "vitest",
@@ -27,7 +27,7 @@
     "test:coverage": "vitest run tests/unit --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vitest.config.ts",
-    "clean": "rm -rf dist coverage *.tsbuildinfo",
+    "clean": "node ../../scripts/remove-paths.mjs dist coverage *.tsbuildinfo",
     "prepack": "pnpm run build"
   },
   "keywords": [

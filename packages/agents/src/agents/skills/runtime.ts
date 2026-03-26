@@ -2,6 +2,7 @@ import { existsSync } from 'fs';
 import {
   access,
   cp,
+  copyFile,
   lstat,
   mkdir,
   readFile,
@@ -538,8 +539,30 @@ async function ensureTempNodeModuleLinks(layout: SkillWorkspaceLayout): Promise<
     if (!(await pathExists(source))) {
       continue;
     }
-    await ensureSymlink(join(binDir, binaryName), source, 'file');
+    await ensureFileRuntimeEntry(join(binDir, binaryName), source);
   }
+}
+
+async function ensureFileRuntimeEntry(linkPath: string, targetPath: string): Promise<void> {
+  if (process.platform !== 'win32') {
+    await ensureSymlink(linkPath, targetPath, 'file');
+    return;
+  }
+
+  if (await pathEntryExists(linkPath)) {
+    const [existingContents, targetContents] = await Promise.all([
+      readFile(linkPath).catch(() => undefined),
+      readFile(targetPath),
+    ]);
+
+    if (existingContents?.equals(targetContents)) {
+      return;
+    }
+
+    await rm(linkPath, { recursive: true, force: true });
+  }
+
+  await copyFile(targetPath, linkPath);
 }
 
 async function ensureSymlink(

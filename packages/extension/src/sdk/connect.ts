@@ -12,6 +12,8 @@ export interface ConnectOptions {
   launch?: boolean;
   /** Max ms to wait for Chrome + native host to be ready. Default: 30000 */
   launchTimeout?: number;
+  /** Max ms to wait for an individual Chrome RPC call. Default: no timeout */
+  callTimeoutMs?: number | undefined;
 }
 
 const DEFAULT_LAUNCH_TIMEOUT = 30_000;
@@ -39,7 +41,7 @@ export async function connect(opts?: ConnectOptions): Promise<ChromeClient> {
   const host = opts?.host ?? '127.0.0.1';
 
   try {
-    return await tryConnect(port, host);
+    return await tryConnect(port, host, opts?.callTimeoutMs);
   } catch (error) {
     if (!opts?.launch || !isConnectionRefused(error)) {
       throw error;
@@ -54,7 +56,7 @@ export async function connect(opts?: ConnectOptions): Promise<ChromeClient> {
     while (Date.now() < deadline) {
       await sleep(delay);
       try {
-        return await tryConnect(port, host);
+        return await tryConnect(port, host, opts?.callTimeoutMs);
       } catch (retryError) {
         if (!isConnectionRefused(retryError)) throw retryError;
       }
@@ -68,7 +70,7 @@ export async function connect(opts?: ConnectOptions): Promise<ChromeClient> {
   }
 }
 
-function tryConnect(port: number, host: string): Promise<ChromeClient> {
+function tryConnect(port: number, host: string, callTimeoutMs?: number): Promise<ChromeClient> {
   return new Promise<ChromeClient>((resolve, reject) => {
     const socket = tcpConnect({ port, host }, () => {
       const client = new ChromeClient({
@@ -76,6 +78,7 @@ function tryConnect(port: number, host: string): Promise<ChromeClient> {
         output: socket,
         maxIncomingMessageSizeBytes: MAX_TCP_MESSAGE_SIZE_BYTES,
         maxOutgoingMessageSizeBytes: MAX_TCP_MESSAGE_SIZE_BYTES,
+        callTimeoutMs,
       });
       client.run().catch(() => {
         // Errors propagate to pending calls via client.closed
@@ -95,21 +98,62 @@ function isConnectionRefused(error: unknown): boolean {
 }
 
 function launchChrome(): Promise<void> {
-  const platform = process.platform;
-
-  let command: string;
-  if (platform === 'darwin') {
-    command = 'open -a "Google Chrome"';
-  } else if (platform === 'linux') {
-    command = 'google-chrome --no-first-run &';
-  } else {
-    throw new Error(`Auto-launch is not supported on ${platform}`);
+  const commands = getChromeLaunchCommands(process.platform);
+  if (commands.length === 0) {
+    return Promise.reject(
+      new Error(`Auto-launch is not supported on ${process.platform}`)
+    );
   }
 
+  return tryLaunchCommands(commands);
+}
+
+function getChromeLaunchCommands(platform: NodeJS.Platform): string[] {
+  if (platform === 'darwin') {
+    return ['open -a "Google Chrome"'];
+  }
+
+  if (platform === 'linux') {
+    return ['google-chrome --no-first-run &'];
+  }
+
+  if (platform === 'win32') {
+    return [
+      'start "" chrome --no-first-run',
+      'start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+      'start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+      'start "" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" --no-first-run',
+    ];
+  }
+
+  return [];
+}
+
+async function tryLaunchCommands(commands: string[]): Promise<void> {
+  const failures: string[] = [];
+
+  for (const command of commands) {
+    try {
+      await execCommand(command);
+      return;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`${command}: ${message}`);
+    }
+  }
+
+  throw new Error(`Failed to launch Chrome: ${failures.join(' | ')}`);
+}
+
+function execCommand(command: string): Promise<void> {
   return new Promise<void>((resolve, reject) => {
-    exec(command, (error) => {
-      if (error) reject(new Error(`Failed to launch Chrome: ${error.message}`));
-      else resolve();
+    exec(command, { windowsHide: true }, (error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
     });
   });
 }
