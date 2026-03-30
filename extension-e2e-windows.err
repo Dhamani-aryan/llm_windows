@@ -1,0 +1,38 @@
+[e2e:windows] connecting to Chrome RPC server...
+[e2e:windows] connected
+[e2e:windows] 
+[e2e:windows] ============================================================
+[e2e:windows]   Windows E2E: 3 passed, 11 failed, 14 total
+[e2e:windows] ============================================================
+[e2e:windows]   ✓ windows.getAll returns array of windows
+[e2e:windows]     data:  {"count":1,"types":["normal"]}
+[e2e:windows]   ✓ windows.getCurrent returns current window
+[e2e:windows]     data:  {"id":795758906,"type":"popup","state":"normal","width":401,"height":301}
+[e2e:windows]   ✗ windows.getLastFocused returns focused window
+[e2e:windows]     error: read ECONNRESET
+[e2e:windows]   ✗ windows.create opens a new window
+[e2e:windows]     error: ChromeClient connection is closed
+[e2e:windows]   ✗ windows.get retrieves the created window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.getAll includes the new window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.update can minimize a window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.update can restore a window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.update can resize a window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.update can move a window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.update can focus a window
+[e2e:windows]     data:  "No window created"
+[e2e:windows]   ✗ windows.create can open a popup window
+[e2e:windows]     error: ChromeClient connection is closed
+[e2e:windows]   ✓ windows.get with invalid id returns error
+[e2e:windows]     data:  "ChromeClient connection is closed"
+[e2e:windows]   ✗ windows.remove closes created windows
+[e2e:windows]     data:  {"removed":[]}
+[e2e:windows] ============================================================
+e closes created windows
+[e2e:windows]     data:  {"removed":[]}
+[e2e:windows] ============================================================
