@@ -271,7 +271,7 @@ describe('skills runtime', () => {
       expect(emptyPrompt).toContain('- none installed');
       expect(emptyPrompt).not.toContain('ai-images');
       expect(emptyPrompt).not.toContain('web');
-      expect(emptyPrompt).toContain('.max/temp');
+      expect(emptyPrompt).toContain(join('.max', 'temp'));
 
       await addSkill('ai-images', artifactDir);
       await addSkill('web', artifactDir);
@@ -294,7 +294,7 @@ describe('skills runtime', () => {
       expect(installedPrompt).not.toContain('xlsx');
       expect(installedPrompt).toContain('helper-backed');
       expect(installedPrompt).toContain('@ank1015/llm-agents');
-      expect(installedPrompt).toContain('.max/temp');
+      expect(installedPrompt).toContain(join('.max', 'temp'));
       expect(installedPrompt).toContain('TypeScript workspace');
     } finally {
       await rm(artifactDir, { recursive: true, force: true });

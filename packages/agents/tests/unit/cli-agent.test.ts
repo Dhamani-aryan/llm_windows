@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -15,9 +17,9 @@ describe('agent cli helpers', () => {
 
     expect(context).toEqual({
       projectName: 'projects',
-      projectDir: '/tmp/projects',
+      projectDir: resolve('/tmp/projects'),
       artifactName: 'demo-artifact',
-      artifactDir: '/tmp/projects/demo-artifact',
+      artifactDir: resolve('/tmp/projects/demo-artifact'),
     });
   });
 

@@ -35,3 +35,8 @@ packages/agents/.skill-tester/
 packages/agents/.sessions/
 packages/agents/temp/
 .agents
+
+# Local tool copies and run output
+.corepack/
+*.err
+package-lock.json
