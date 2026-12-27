@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -33,13 +33,14 @@ afterEach(async () => {
 
 describe('skill tester workspace layout', () => {
   it('keeps the standard artifact workspace rooted under .max', () => {
+    const root = resolve('/tmp/demo-artifact');
     const layout = createArtifactSkillWorkspaceLayout('/tmp/demo-artifact');
 
-    expect(layout.rootDir).toBe('/tmp/demo-artifact');
-    expect(layout.stateDir).toBe('/tmp/demo-artifact/.max');
-    expect(layout.skillsDir).toBe('/tmp/demo-artifact/.max/skills');
-    expect(layout.tempDir).toBe('/tmp/demo-artifact/.max/temp');
-    expect(layout.nodeModulesDir).toBe('/tmp/demo-artifact/.max/node_modules');
+    expect(layout.rootDir).toBe(root);
+    expect(layout.stateDir).toBe(join(root, '.max'));
+    expect(layout.skillsDir).toBe(join(root, '.max', 'skills'));
+    expect(layout.tempDir).toBe(join(root, '.max', 'temp'));
+    expect(layout.nodeModulesDir).toBe(join(root, '.max', 'node_modules'));
   });
 
   it('resolves the tester workspace with skills, temp, and node_modules at the root', async () => {
